@@ -1,0 +1,11 @@
+{
+  "model_name": "PaperMultiScaleResNet1D",
+  "task": "NLS1_vs_BLS1_within_Type1",
+  "in_channels": 2,
+  "base_channels": 24,
+  "kernel_sizes": [5, 11, 21, 41],
+  "dropout": 0.22,
+  "wavelength_min": 4500.0,
+  "wavelength_max": 5400.0,
+  "n_grid": 1024
+}

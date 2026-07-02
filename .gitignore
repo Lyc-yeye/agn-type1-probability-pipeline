@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+outputs/
+demo_outputs/
+examples/generated_spectra/
+tmp_*/
+tmp_*.csv
+*.log
+
+# Local science data should not be committed.
+data/
+spectra/
+*.fits
+*.fit
+*.fz
+*.npz
+*.csv
+!examples/*.csv
+
+# Keep released checkpoints only under weights/.
+*.pt
+!weights/**/*.pt

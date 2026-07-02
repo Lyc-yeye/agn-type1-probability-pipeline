@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agn-type1-probability-pipeline"
+version = "0.1.0"
+description = "Two-stage broad-Hbeta Type 1 and NLS1/BLS1 spectral inference pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "torch>=2.0",
+]
+
+[project.scripts]
+agn-type1-infer = "agn_type1_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

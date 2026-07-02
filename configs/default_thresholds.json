@@ -1,0 +1,10 @@
+{
+  "_note": "Default thresholds for catalog routing. These values are recommended starting points and may be adjusted for a new survey, spectral quality distribution, signal-to-noise regime, or validation sample.",
+  "type1_threshold": 0.8,
+  "type1_low_threshold": 0.3,
+  "nls1_threshold": 0.8,
+  "bls1_threshold": 0.2,
+  "min_mask_fraction": 0.5,
+  "min_core_fraction": 0.98,
+  "require_qc": true
+}

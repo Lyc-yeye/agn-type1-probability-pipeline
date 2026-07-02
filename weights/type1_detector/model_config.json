@@ -1,0 +1,20 @@
+{
+  "model_name": "PaperMultiScaleResNet1D",
+  "task": "broad_Hbeta_Type1_morphology",
+  "in_channels": 2,
+  "base_channels": 32,
+  "kernel_sizes": [5, 11, 21, 41],
+  "dropout": 0.22,
+  "wavelength_min": 4500.0,
+  "wavelength_max": 5400.0,
+  "n_grid": 1024,
+  "qc_abs_flux_max": 30.0,
+  "qc_flux_p01_min": -10.0,
+  "qc_flux_p99_max": 20.0,
+  "qc_robust_std_max": 5.0,
+  "qc_spike_absdiff_max": 18.0,
+  "qc_spike_frac_max": 0.02,
+  "qc_hbeta_local_std_max": 6.0,
+  "hbeta_core_min": 4820.0,
+  "hbeta_core_max": 4905.0
+}

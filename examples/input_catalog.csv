@@ -1,0 +1,3 @@
+TARGETID,SPECTRUM_ID,spec_path
+demo_type1,demo_type1_epoch1,generated_spectra/demo_type1.txt
+demo_weak,demo_weak_epoch1,generated_spectra/demo_weak.txt
