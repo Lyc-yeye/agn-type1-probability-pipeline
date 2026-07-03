@@ -325,15 +325,9 @@ ranges, and signal-to-noise regimes.
 
 ## Citation
 
-This model is associated with the second paper in the AGN-Type series. Please
-cite that paper after its bibliographic information is available. For
-pre-publication use, cite the repository version or release tag and state the
-adopted probability thresholds.
+This model is associated with the second paper in the AGN-Type series. 
 
-The current repository is the inference package. The training code is planned
-for a later release after the associated paper is published.
 
 ## License
 
-A license has not yet been selected. Add a `LICENSE` file before making the
-repository public; until then, no reuse license is granted.
+A license has not yet been selected.
