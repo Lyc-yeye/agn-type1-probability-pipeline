@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: >-
+  Use is restricted to non-commercial scientific research under LICENSE.
+  Research outputs using this software or its model weights must cite Paper II
+  below and identify the repository commit or release used. Paper II is a
+  submitted manuscript; its citation will be updated when a public preprint or
+  publication is available.
+type: software
+title: "Two-Stage Type 1 AGN Probability Pipeline"
+authors:
+  - name: "AGN Type 1 Probability Pipeline contributors"
+version: "0.1.0"
+url: "https://github.com/Lyc-yeye/agn-type1-probability-pipeline"
+repository-code: "https://github.com/Lyc-yeye/agn-type1-probability-pipeline"
+preferred-citation:
+  type: unpublished
+  title: >-
+    The Population of Type 1 Active Galactic Nuclei in the Dark Energy
+    Spectroscopic Instrument. II. Broad Hβ Classification, Emission-Line
+    Regression, and Balmer Absorption Screening
+  authors:
+    - family-names: "Li"
+      given-names: "Yu-Chang"
+      orcid: "https://orcid.org/0009-0003-1282-9131"
+    - family-names: "Katsianis"
+      given-names: "Antonios"
+    - family-names: "Yao"
+      given-names: "Zhu-Heng"
+      orcid: "https://orcid.org/0009-0000-1228-2373"
+    - family-names: "Wang"
+      given-names: "Qingshan"
+    - family-names: "Guo"
+      given-names: "Wei-Jian"
+      orcid: "https://orcid.org/0000-0001-9457-0589"
+    - family-names: "Wang"
+      given-names: "Jing"
+    - family-names: "Xu"
+      given-names: "Da-Wei"
+    - family-names: "Wei"
+      given-names: "Jian-Yan"
+  year: 2026
+  notes: "Manuscript submitted for publication. Not yet published."

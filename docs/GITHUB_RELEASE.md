@@ -2,9 +2,9 @@
 
 ## Before creating the public repository
 
-- Choose and add an open-source `LICENSE`.
+- Confirm the non-commercial scientific research terms in `LICENSE`.
 - Confirm the repository URL in both README files.
-- Add author and paper metadata through `CITATION.cff`.
+- Confirm Paper II's submitted-manuscript metadata in `CITATION.cff`; update it when a public preprint or publication is available.
 - Confirm that the six weight files are intended for public release.
 - Remove any accidentally generated `outputs/`, spectra, FITS files, or catalogs.
 

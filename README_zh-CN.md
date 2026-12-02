@@ -1,300 +1,126 @@
-# 两阶段 Type 1 AGN 概率推理工具
+# Type 1 AGN 光谱分类模型
 
-[English README](README.md) | [输入输出定义](docs/INPUT_OUTPUT.md) | [模型卡](MODEL_CARD.md) | [GitHub 上传步骤](docs/GITHUB_UPLOAD_zh-CN.md)
+[English](README.md) · [字段说明](docs/INPUT_OUTPUT.md) · [模型说明](MODEL_CARD.md)
 
-这是一个当前阶段的纯推理版本。仓库里包含已经训练好的模型权重，以及使用这些权重进行推理的代码；暂时不包含私有训练样本、训练标签表和完整训练脚本。
+本仓库提供两阶段光谱分类模型的推理代码和预训练权重：先识别宽 Hβ / Type 1 AGN，再对通过筛选的光谱计算 NLS1/BLS1 分类分数。
 
-这个发布节奏对应 AGN-Type 系列文章计划。本模型属于 AGN-Type 系列第二篇文章相关内容，训练代码计划在关联论文发表后再作为后续版本补充发布。
+模型使用静止系 4500–5400 Å 光谱。输入经归一化后插值到 1024 个点，并加入波长覆盖掩码；每个阶段使用三个独立训练的模型，输出取平均值。
 
-简单说，这个模型回答两个问题：
+当前版本提供分类推理，不包含训练程序和 ViT 参数回归模型。
 
-1. 这条静止系光谱看起来像不像 broad-Hbeta / Type 1 AGN？
-2. 如果它是高置信 Type 1，它更像 NLS1 还是 BLS1？
+## 论文与 catalog
 
-这个工具适合用来构建候选表、概率表和人工复核样本。它不是完整 AGN 分类树；低 `P_Type1` 也不能直接解释成 Type 2。
+方法论文为 **Li et al. (2026), Paper II，目前在投**。详细方法将在该文中介绍，引用信息见 [CITATION.cff](CITATION.cff)。
 
-## 输出什么
+第一阶段的宽 Hβ 分类方法已在 [Paper I（Yao et al. 2026）](https://arxiv.org/abs/2610.13218)附录 C 中作简要介绍。正式测量结果见 [DESI DR1 Type 1 AGN catalog](https://github.com/yao-astro/DESIDR1-type1AGNcat)。第一阶段分数对应其中的 `P_broadHbeta`，源之间通过 `TARGETID` 关联。
 
-对每一条输入光谱，主输出表会给出：
-
-| 输出 | 含义 |
-|---|---|
-| `P_Type1` | 光谱具有 broad-Hbeta / Type 1-like 形态的概率 |
-| `P_NLS1` | 在 Type 1 分支中更像 NLS1 的概率 |
-| `P_BLS1` | `1 - P_NLS1` |
-| `model_route` | Type 1、模糊复核、非 Type1-like/fail、QC 复核或输入失败 |
-| `model_type1_subclass` | 模型 NLS1、模型 BLS1、Boundary 复核区，或未进入 Type 1 catalog |
-
-CSV 里的正式字段名是：
-
-- `p_broad_hbeta_ensemble_v3`：对应 `P_Type1`
-- `p_NLS1_ensemble`：对应 `P_NLS1`
-- `p_BLS1_ensemble`：对应 `P_BLS1`
-
-程序还会自动拆出一些更方便使用的子表，例如 `type1_catalog.csv`、`model_nls1_catalog.csv`、`model_bls1_catalog.csv` 和若干 review 表。
-
-## 模型流程
-
-```text
-输入静止系光谱
-  -> 取 4500-5400 Angstrom 波段
-  -> 归一化 flux + 生成 wavelength coverage mask
-  -> 第一阶段：Type 1 ensemble
-  -> 输出 P_Type1
-  -> Type 1 catalog / ambiguous review / non-Type1-like review
-  -> 第二阶段：只对高置信 Type 1 计算 P_NLS1
-  -> MODEL_NLS1 / MODEL_BLS1 / MODEL_BOUNDARY
-```
-
-`MODEL_BOUNDARY` 是概率中间区或复核区，不是一个新的独立物理类型。
-
-## 默认阈值
-
-默认阈值是偏保守的起点：
-
-| 输出 | 默认规则 |
-|---|---|
-| Type 1 catalog | `P_Type1 >= 0.80` |
-| Type 1 模糊复核 | `0.30 <= P_Type1 < 0.80` |
-| 非 Type1-like / fail 复核 | `P_Type1 < 0.30` |
-| 模型 NLS1 | Type 1 中 `P_NLS1 >= 0.80` |
-| 模型 BLS1 | Type 1 中 `P_NLS1 <= 0.20` |
-| Boundary 复核 | Type 1 中 `0.20 < P_NLS1 < 0.80` |
-
-这些阈值不是固定物理边界。换到新的巡天、新的光谱质量分布、不同信噪比样本或有外部验证样本时，可以根据实际情况调整。正式发表 catalog 或论文结果时，应该明确报告使用了哪些阈值。
-
-默认阈值也记录在 `configs/default_thresholds.json`。
+第二阶段的 NLS1/BLS1 分数与 catalog 按拟合线宽给出的 `NLS1FLAG` 标记分开记录。默认阈值生成的样本也不等于论文最终目录。具体对应关系见[关联说明](docs/CATALOG_CONNECTION.md)。
 
 ## 安装
 
-建议使用 Python 3.10 或更新版本。
+需要 Python 3.10 或以上版本，以及 Git LFS。建议在独立的 Python 环境中安装。
 
-```powershell
+```bash
+git lfs install
 git clone https://github.com/Lyc-yeye/agn-type1-probability-pipeline.git
 cd agn-type1-probability-pipeline
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e .
+git lfs pull
+python -m pip install -e .
 ```
 
-这里使用的是当前 GitHub 仓库地址。
+权重文件由 Git LFS 管理。若 `.pt` 文件只有百余字节，说明尚未下载实际权重，请检查 `git lfs pull` 的结果。
 
-如果需要特定 CUDA 版本的 PyTorch，可以先按 PyTorch 官方方式安装对应版本的 `torch`，再执行：
+## 输入
 
-```powershell
-pip install -e .
-```
-
-## 输入要求
-
-输入是一张 CSV 表。最低要求是：
+准备一张 CSV 表，例如 `input.csv`：
 
 ```csv
 TARGETID,SPECTRUM_ID,spec_path
-39632929776731688,39632929776731688_desi,spectra/39632929776731688.txt
+obj001,obj001_epoch1,spectra/obj001_epoch1.txt
+obj001,obj001_epoch2,spectra/obj001_epoch2.txt
 ```
 
-字段含义：
+| 字段 | 说明 |
+|---|---|
+| `TARGETID` | 源编号，必填 |
+| `spec_path` | 光谱文件路径，必填；相对路径以 CSV 所在目录为起点 |
+| `SPECTRUM_ID` | 单条光谱的唯一编号；省略时使用 `TARGETID` |
 
-| 字段 | 是否必须 | 含义 |
-|---|---:|---|
-| `TARGETID` | 是 | 天体或源编号 |
-| `spec_path` | 是 | 光谱文本文件路径 |
-| `SPECTRUM_ID` | 否 | 单条光谱或单个 epoch 的唯一编号；如果不写，默认用 `TARGETID` |
+多历元光谱可以使用相同的 `TARGETID`，但须提供各自唯一的 `SPECTRUM_ID`。CSV 中的其他字段会保留到输出表。
 
-注意：
+每条光谱保存为纯数值、空白分隔的文本，前两列依次为静止系波长（Å）和流量。表头如需保留，应以 `#` 开头；误差等后续列目前不参与计算。波长转换和银河系消光修正由用户在输入前完成。
 
-- 同一个 `TARGETID` 可以有多个 epoch。
-- `SPECTRUM_ID` 必须唯一。
-- `spec_path` 可以是绝对路径，也可以是相对于输入 CSV 的路径。
-- 额外字段可以保留，程序会把它们带到 `two_stage_scores.csv` 里。
+## 运行
 
-每个光谱文件应该是空格分隔的文本文件：
-
-```text
-rest_wavelength_Angstrom  flux
+```bash
+agn-type1-infer --input-csv input.csv --output-dir outputs/run1
 ```
 
-程序只使用前两列。第三列误差等额外列可以保留，但当前版本不会使用。
+也可使用 `python run_inference.py`，参数相同。程序默认使用可用的 CUDA 设备；指定 CPU 时增加 `--device cpu`。
 
-重要前提：
+仓库内的合成光谱可用于检查安装：
 
-- 波长需要已经转换到静止系。
-- 模型只使用 4500-5400 Angstrom 区间。
-- 光谱最好能完整覆盖 Hbeta/[O III] 关键区域，否则可能进入 QC review。
-- 如果需要银河系消光修正，应在运行模型前完成。
-
-## 最小演示
-
-仓库提供一个很小的合成光谱 demo，只用于检查软件能不能跑通，不用于验证科学性能。
-
-```powershell
-python examples\make_demo_spectra.py
-agn-type1-infer --input-csv examples\input_catalog.csv --output-dir outputs\demo
+```bash
+python examples/make_demo_spectra.py
+agn-type1-infer --input-csv examples/input_catalog.csv --output-dir outputs/demo
 ```
 
-也可以直接运行：
+这些模拟光谱仅用于运行检查，不用于模型性能验证。
 
-```powershell
-python run_inference.py --input-csv examples\input_catalog.csv --output-dir outputs\demo
+## 分类分数与阈值
+
+| 简称 | 输出字段 | 含义 |
+|---|---|---|
+| `P_Type1` | `p_broad_hbeta_ensemble_v3` | 宽 Hβ / Type 1 形态分数 |
+| `P_NLS1` | `p_NLS1_ensemble` | 第二阶段的 NLS1 分类分数 |
+| `P_BLS1` | `p_BLS1_ensemble` | `1 - P_NLS1` |
+
+默认分类规则如下：
+
+| 条件 | 处理 |
+|---|---|
+| `P_Type1 >= 0.80` | 进入 Type 1 样本 |
+| `0.30 <= P_Type1 < 0.80` | 保留复核 |
+| `P_Type1 < 0.30` | 归入低分数样本 |
+| Type 1 中 `P_NLS1 >= 0.80` | 标记为 `MODEL_NLS1` |
+| Type 1 中 `P_NLS1 <= 0.20` | 标记为 `MODEL_BLS1` |
+| Type 1 中 `0.20 < P_NLS1 < 0.80` | 标记为 `MODEL_BOUNDARY`，保留复核 |
+
+上述规则默认只用于通过质量检查的光谱。未通过的光谱进入 `QC_REVIEW`；第二阶段仅计算通过质量检查且达到 Type 1 阈值的光谱，其余行的 `P_NLS1` 留空。
+
+低 `P_Type1` 不直接代表 Type 2；`MODEL_BOUNDARY` 也不表示新的物理类型。分数用于光谱筛选，阈值可按样本调整。例如，将 Type 1 阈值改为 0.90：
+
+```bash
+agn-type1-infer --input-csv input.csv --output-dir outputs/strict --type1-threshold 0.90
 ```
 
-`examples\make_demo_spectra.py` 会生成两个模拟光谱文本文件，放在 `examples\generated_spectra\` 下面。这个生成目录不会上传到 GitHub。
+其他参数见 `agn-type1-infer --help`。
 
-## 推荐用法
-
-### 单条光谱
-
-先写一个一行的 CSV：
-
-```csv
-TARGETID,SPECTRUM_ID,spec_path
-my_object,my_object_epoch1,spectra/my_object.txt
-```
-
-然后运行：
-
-```powershell
-agn-type1-infer --input-csv my_one_spectrum.csv --output-dir outputs\my_object
-```
-
-### 批量光谱
-
-把所有光谱写进同一张 CSV：
-
-```csv
-TARGETID,SPECTRUM_ID,spec_path
-obj001,obj001_epoch1,spectra/obj001.txt
-obj002,obj002_epoch1,spectra/obj002.txt
-obj003,obj003_epoch1,spectra/obj003.txt
-```
-
-然后运行：
-
-```powershell
-agn-type1-infer --input-csv my_catalog.csv --output-dir outputs\my_catalog_run
-```
-
-### 指定 GPU 或 CPU
-
-默认情况下，如果 PyTorch 能看到 CUDA，程序会自动使用 GPU。也可以手动指定：
-
-```powershell
-agn-type1-infer --input-csv my_catalog.csv --output-dir outputs\gpu_run --device cuda
-```
-
-```powershell
-agn-type1-infer --input-csv my_catalog.csv --output-dir outputs\cpu_run --device cpu
-```
-
-### 调整阈值
-
-更严格的 Type 1 catalog：
-
-```powershell
-agn-type1-infer `
-  --input-csv my_catalog.csv `
-  --output-dir outputs\strict_type1 `
-  --type1-threshold 0.90
-```
-
-更宽松的 Type 1 review 样本：
-
-```powershell
-agn-type1-infer `
-  --input-csv my_catalog.csv `
-  --output-dir outputs\inclusive_review `
-  --type1-low-threshold 0.20 `
-  --type1-threshold 0.70
-```
-
-更严格的 NLS1/BLS1 子类 catalog：
-
-```powershell
-agn-type1-infer `
-  --input-csv my_catalog.csv `
-  --output-dir outputs\strict_subtypes `
-  --nls1-threshold 0.90 `
-  --bls1-threshold 0.10
-```
-
-### QC 设置
-
-默认情况下，质量控制没有通过的光谱会进入 `QC_REVIEW`，不会直接进入正式 catalog。
-
-如果你希望 QC 失败的光谱也照常分配 route，可以使用：
-
-```powershell
-agn-type1-infer `
-  --input-csv my_catalog.csv `
-  --output-dir outputs\allow_qc_fail `
-  --allow-qc-fail-routing
-```
-
-这个选项要谨慎使用。如果用于论文或 catalog，需要明确说明。
-
-## 输出文件
-
-主输出文件是：
-
-```text
-two_stage_scores.csv
-```
-
-它保留输入顺序，每条输入光谱对应一行。
-
-程序还会输出：
+## 输出
 
 | 文件 | 内容 |
 |---|---|
-| `type1_catalog.csv` | 高置信 Type 1 样本 |
-| `model_nls1_catalog.csv` | 高置信模型 NLS1 样本 |
-| `model_bls1_catalog.csv` | 高置信模型 BLS1 样本 |
-| `model_boundary_review.csv` | NLS1/BLS1 中间概率区，建议复核 |
-| `ambiguous_type1_review.csv` | 中间 `P_Type1` 的 Type 1 候选复核样本 |
-| `non_type1_or_fail_review.csv` | 低 `P_Type1` 样本；不等于自动 Type 2 |
-| `qc_review.csv` | 质量控制未通过的样本 |
-| `input_failed.csv` | 无法读取或无法预处理的样本 |
-| `run_summary.json` | 本次运行的阈值、设备、路径和计数 |
+| `two_stage_scores.csv` | 全部输入光谱的分数、质量检查结果和分类标记 |
+| `type1_catalog.csv` | 通过筛选的 Type 1 光谱 |
+| `model_nls1_catalog.csv` | `MODEL_NLS1` 光谱 |
+| `model_bls1_catalog.csv` | `MODEL_BLS1` 光谱 |
+| `*_review.csv` | 中间分数、低分数或未通过质量检查的光谱 |
+| `input_failed.csv` | 读取或预处理失败的光谱 |
+| `run_summary.json` | 运行参数、设备和各类样本数量 |
 
-完整字段说明见 [docs/INPUT_OUTPUT.md](docs/INPUT_OUTPUT.md)。
+主表保留输入顺序，每条输入光谱对应一行。完整字段定义见[字段说明](docs/INPUT_OUTPUT.md)。
 
-## 模型适用范围
+## 测试结果
 
-模型只使用静止系 4500-5400 Angstrom 波段，不使用全光谱。
-
-内部测试表现：
-
-| 任务 | ROC AUC | average precision |
+| 任务 | ROC AUC | Average precision |
 |---|---:|---:|
-| broad-Hbeta / Type 1 | 0.9912 | 0.9974 |
-| Type 1 内部 NLS1 vs BLS1 | 0.9948 | 0.9852 |
+| 宽 Hβ / Type 1 分类 | 0.9912 | 0.9974 |
+| NLS1/BLS1 分类 | 0.9948 | 0.9852 |
 
-这些数值只描述内部测试分布。换到新的巡天、分辨率、红移范围、信噪比分布或预处理方式时，需要重新检查概率校准和完整性。
+以上数值来自内部测试集。用于其他巡天或不同质量的光谱时，应单独评估分类效果。
 
-## 仓库结构
+## 使用许可与引用
 
-```text
-.
-|-- README.md
-|-- README_zh-CN.md
-|-- MODEL_CARD.md
-|-- configs/default_thresholds.json
-|-- docs/INPUT_OUTPUT.md
-|-- examples/
-|-- src/agn_type1_pipeline/
-|-- weights/
-|-- run_inference.py
-|-- pyproject.toml
-`-- requirements.txt
-```
+代码和模型权重仅限非商业科学研究使用，具体条款见 [LICENSE](LICENSE)。使用本模型产生的论文、报告等研究成果须引用 **Li et al. (2026), Paper II, submitted**，并注明仓库版本或 commit 及所用阈值。Paper II 公开预印本或正式发表后，将更新 [CITATION.cff](CITATION.cff)。
 
-## 引用
-
-本模型对应 AGN-Type 系列第二篇文章。论文信息确定后，会加入对应论文。
-
-当前仓库是推理版本。训练代码计划在关联论文发表后作为后续版本补充发布。
-
-## 许可证
-
-目前还没有选择开源许可证。
+使用正式 DESI catalog 时，还须引用 [Yao et al. (2026), Paper I](https://arxiv.org/abs/2610.13218)。商用须另行取得书面许可；第三方依赖和 catalog 保留各自的使用条款。

@@ -1,0 +1,43 @@
+Non-Commercial Scientific Research License, Version 1.0
+
+Copyright (c) 2026 the authors and contributors of this repository.
+
+1. Scope
+This license covers the original source code, model weights, and documentation
+in this repository (the Materials), except material explicitly carrying other
+terms. Third-party software and separately hosted catalogs retain their own
+licenses and terms.
+
+2. Permitted use
+Permission is granted, without charge, to use, reproduce, and modify the
+Materials solely for non-commercial scientific research. Copies and modified
+versions may be shared for the same purpose, provided that this license,
+copyright notices, and citation information are retained and modifications
+are clearly identified.
+
+3. Commercial use
+Commercial use is not permitted under this license. This includes selling the
+Materials, providing paid services using them, incorporating them into
+commercial products, and using them for research or development directed
+toward commercial products or services. Such uses require a separate written
+license from the relevant copyright holders.
+
+4. Required citation
+Publications, preprints, reports, and presentations reporting research that
+uses the Materials must cite Paper II as specified in the CITATION.cff file
+accompanying this copy. They must also identify the repository and the commit
+or release used. The citation file identifies the current manuscript status;
+it does not imply that the manuscript has been accepted or published.
+
+5. No endorsement
+The authors' and contributors' names may not be used to imply endorsement
+without their written permission.
+
+6. Disclaimer
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE
+COPYRIGHT HOLDERS SHALL NOT BE LIABLE FOR CLAIMS, DAMAGES, OR OTHER LIABILITY
+ARISING FROM THE MATERIALS OR THEIR USE.
+
+All rights not expressly granted are reserved.

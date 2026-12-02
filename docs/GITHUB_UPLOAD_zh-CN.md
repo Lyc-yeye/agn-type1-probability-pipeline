@@ -44,8 +44,8 @@ git push -u origin main
 ## 上传前替换
 
 1. 确认两份 README 中的 GitHub 地址为真实仓库地址。
-2. 选择许可证并增加 `LICENSE`。
-3. 文章作者和题目确定后增加 `CITATION.cff`。
+2. 核对 `LICENSE` 中的非商业科学研究使用条件及引用要求。
+3. 核对 `CITATION.cff` 中 Paper II 的作者、题目和投稿状态；公开预印本或正式出版后更新引用。
 4. 不要把本地科学数据、原始训练表或 `outputs/` 加入提交。
 
 ## 发布标签

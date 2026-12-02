@@ -7,6 +7,18 @@ This is an inference-only release. The trained weights and the code needed to
 run them are included, but the private training catalogs and full training
 scripts are not included in this first public version.
 
+Stage 1 is the broad-Hbeta detector described in Appendix C of
+[Yao et al. (2026), Paper I](https://arxiv.org/abs/2610.13218).
+The [associated DESI DR1 catalog](https://github.com/yao-astro/DESIDR1-type1AGNcat)
+contains the published spectral measurements. Stage 2 is an additional
+NLS1/BLS1 model; its scores do not replace the catalog's line-width-based
+NLS1 flags. See [catalog connection](docs/CATALOG_CONNECTION.md).
+
+Research use is limited to non-commercial scientific research under
+[LICENSE](LICENSE), with citation of the submitted Paper II methods manuscript
+as specified in [CITATION.cff](CITATION.cff). This classification package does
+not include the ViT regression model discussed in that manuscript.
+
 ## What The Models Do
 
 The pipeline has two steps.
